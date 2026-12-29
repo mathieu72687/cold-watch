@@ -12,6 +12,11 @@ freezer warms up or a probe stops talking.
 
 <sub>Not to scale, and sped up: a real probe sends about one message a minute.</sub>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/stack-dark.svg">
+  <img src="docs/img/stack-light.svg" width="100%" alt="Main tools: LilyGO TTGO, 433 MHz, MQTT, Home Assistant, Python">
+</picture>
+
 ## Why
 
 I look after a setup like this one. The probes are cheap and work well, until one goes quiet. Then the screen keeps showing
