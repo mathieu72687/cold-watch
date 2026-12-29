@@ -1,7 +1,7 @@
 # cold-watch
 
 Temperature probes in fridges and freezers, a LilyGO radio board that listens to them on 433 MHz, and an alert when a
-freezer warms up or a probe stops talking.
+freezer warms up or a probe stops talking. The installation has been running in my Home Assistant for three years.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/img/device-dark-still.webp">
@@ -19,7 +19,7 @@ freezer warms up or a probe stops talking.
 
 ## Why
 
-I look after a setup like this one. The probes are cheap and work well, until one goes quiet. Then the screen keeps showing
+The probes are cheap and work well, until one goes quiet. Then the screen keeps showing
 its last temperature, say −19.8 °C, and everything looks fine. The freezer could be defrosting behind it.
 
 There is a second trap. Every probe signs its messages with a number, and some models pick a new one when you change
@@ -78,8 +78,12 @@ Each probe should then show up in Home Assistant by itself. The broker's login i
 
 ## Where it stands
 
-The board and the probes are real, but this program doesn't run on them yet. So far it has only seen simulated messages
-and a local MQTT broker. The temperatures and neighbours in the pictures are invented.
+The installation is the real part: the LilyGO board, the probes, and the alerts for a warm freezer or a silent probe have been
+in service in Home Assistant for three years.
+
+The Python program in this repository is newer. It puts those rules in one place that can be tested, and adds the search after a
+battery change. I haven't connected it to the real probes yet: so far it has only seen simulated messages and a local MQTT
+broker. The temperatures and neighbours in the pictures are invented.
 
 What I would watch out for:
 
