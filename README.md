@@ -6,7 +6,9 @@ freezer warms up or a probe stops talking. The installation has been running in 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/img/device-dark-still.webp">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/device-light-still.webp">
+  <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="docs/img/device-dark.avif">
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/device-dark.webp">
+  <source type="image/avif" srcset="docs/img/device-light.avif">
   <img src="docs/img/device-light.webp" width="100%" alt="3D animation. Two fridges and a freezer, each with a small battery probe inside. The probes send their temperature by radio at 433 MHz to a LilyGO TTGO board with a small screen and an antenna. The board passes the readings over Wi-Fi to a Home Assistant screen. The freezer warms up from -19.9 to -11.6 °C, its line turns orange and an alert appears: freezer too warm.">
 </picture>
 
@@ -77,6 +79,11 @@ Each probe should then show up in Home Assistant by itself. The broker's login i
 `MQTT_PASSWORD`, and [`examples/alert.yaml`](examples/alert.yaml) is an automation to start from.
 
 ## Where it stands
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/receiver-dark.svg">
+  <img src="docs/img/receiver-light.svg" width="46%" align="right" alt="Simplified 3D model of the LilyGO board, turning from side to side: a black board with a small screen and an antenna.">
+</picture>
 
 The installation is the real part: the LilyGO board, the probes, and the alerts for a warm freezer or a silent probe have been
 in service in Home Assistant for three years.

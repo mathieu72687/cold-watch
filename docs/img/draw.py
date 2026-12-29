@@ -53,6 +53,18 @@ def cross(x, y, colour):
     return f'<path d="M{x} {y - 15}l13 13m0 -13l-13 13" fill="none" stroke="{colour}" stroke-width="3" stroke-linecap="round"/>'
 
 
+def sweep(x0, x1, y0, y1, drawn, colour, loop=16, go=8):
+    """What `drawn` shows appears from left to right, like time passing; a pale copy always stays. Starts complete."""
+    end, out = 100 * go / loop, 97
+    style = (f"@keyframes w{{0%{{transform:translateX({num(x0 - x1)}px)}}{end:g}%,to{{transform:none}}}}"
+             f"@keyframes o{{0%{{opacity:0}}1%,{end - 1:g}%{{opacity:.7}}{end:g}%,to{{opacity:0}}}}@keyframes f{{0%,{out}%{{opacity:1}}to{{opacity:0}}}}"
+             f"#wr,#wc,#wo,#wf{{animation:{loop}s linear -{go + 1}s infinite}}#wr,#wc{{animation-name:w}}#wo{{animation-name:o}}#wf{{animation-name:f}}")
+    body = (f'<defs><clipPath id="cl"><rect id="wr" x="{num(x0)}" y="{num(y0)}" width="{num(x1 - x0)}" height="{num(y1 - y0)}"/></clipPath></defs>'
+            f'<g opacity=".25"><use href="#dr"/></g><g id="wf"><g clip-path="url(#cl)"><g id="dr">{drawn}</g></g></g>'
+            f'<g id="wo" opacity="0"><path id="wc" d="M{num(x1)} {num(y0)}V{num(y1)}" stroke="{colour}" stroke-width="2"/></g>')
+    return style, body
+
+
 def page(name, theme, h, title, style, body):
     (HERE / f"{name}-{theme}.svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {h}" role="img" aria-labelledby="t"><title id="t">{title}</title><style>'
@@ -75,16 +87,18 @@ def handover(theme):
     body += text(48, 92, "simulated; one dot per message received, all from the same model of probe", c["muted"], 20)
     top, step = 176, 58
     bottom = top + step * 4 + 34
-    body += f'<rect x="{num(x(last))}" y="{top - 34}" width="{num(x(adopted.at) - x(last))}" height="{bottom - top + 34}" fill="{c["second"]}" fill-opacity=".10"/>'
-    body += f'<path d="M{num(x(adopted.at))} {top - 34}V{bottom}" stroke="{c["signal"]}" stroke-width="2.5"/>'
+    drawn = f'<rect x="{num(x(last))}" y="{top - 34}" width="{num(x(adopted.at) - x(last))}" height="{bottom - top + 34}" fill="{c["second"]}" fill-opacity=".10"/>'
+    drawn += f'<path d="M{num(x(adopted.at))} {top - 34}V{bottom}" stroke="{c["signal"]}" stroke-width="2.5"/>'
     for i, (who, channel, why, good) in enumerate(rows):
         py = top + i * step
         colour = c["signal"] if good else c["text"] if good is None else c["muted"]
         body += f'<path d="M214 {py}H774" stroke="{c["hair"]}" stroke-width="1.5"/>'
         body += text(48, py + 8, f"{who}", colour, 26) + text(118, py + 7, f"ch {channel}", c["muted"], 20)
-        body += "".join(f'<circle cx="{num(x(t))}" cy="{py}" r="5" fill="{colour}"/>' for t in heard(who, channel) if start <= t < end)
+        drawn += "".join(f'<circle cx="{num(x(t))}" cy="{py}" r="5" fill="{colour}"/>' for t in heard(who, channel) if start <= t < end)
         body += (tick if good else cross)(808, py + 8, colour) if good is not None else ""
         body += text(836 if good is not None else 808, py + 8, why, colour if good is not False else c["muted"], 22)
+    style, moving = sweep(208, 780, top - 36, bottom + 2, drawn, c["text"])
+    body += moving
     for t, words, extra in ((last, f"{clock(last)} silence", MID), (adopted.at, f"{clock(adopted.at)} decision", MID)):
         body += text(x(t), bottom + 30, words, c["text"], 20, extra)
 
@@ -96,7 +110,7 @@ def handover(theme):
         body += f'<rect x="{px}" y="{y0}" width="352" height="138" rx="10" fill="{c["panel"]}" stroke="{c["hair"]}" stroke-width="2"/>'
         body += f'<path d="M{px + 22} {y0 + 24}h34" stroke="{colour}" stroke-width="4"/>'
         body += text(px + 22, y0 + 62, head, c["text"], 24) + "".join(text(px + 22, y0 + 94 + 27 * k, w, c["muted"], 21) for k, w in enumerate(words))
-    page("handover", theme, round(y0 + 138 + 44), "How cold-watch chooses between the strangers that share a model with the silent probe", "", body)
+    page("handover", theme, round(y0 + 138 + 44), "How cold-watch chooses between the strangers that share a model with the silent probe", style, body)
 
 
 # ---------------------------------------------------------------- day
@@ -113,7 +127,7 @@ def day(theme):
     floor = y(-24)
     for h in range(0, 25, 4):
         body += text(x(h * HOUR), floor + 34, f"{h} h", c["muted"], 20, MID)
-    body += f'<rect x="{num(x(warm.at))}" y="{num(y(0))}" width="{num(1150 - x(warm.at))}" height="{num(floor - y(0))}" fill="{c["signal"]}" fill-opacity=".10"/>'
+    drawn = f'<rect x="{num(x(warm.at))}" y="{num(y(0))}" width="{num(1150 - x(warm.at))}" height="{num(floor - y(0))}" fill="{c["signal"]}" fill-opacity=".10"/>'
     body += f'<path d="M110 {num(y(-12))}H1150" stroke="{c["text"]}" stroke-width="2" stroke-dasharray="2 7"/>' + text(118, y(-12) - 10, "limit \u221212", c["text"], 20)
 
     curve, seen = [], None
@@ -121,20 +135,22 @@ def day(theme):
         if v is not None and (seen is None or t - seen >= 3 * MINUTE):
             curve.append((x(t), y(v)))
             seen = t
-    body += f'<path d="{line(curve)}" fill="none" stroke="{c["signal"]}" stroke-width="2.6" stroke-linejoin="round"/>'
-    body += f'<path d="M{num(x(BATTERY))} {num(y(STUCK))}H1150" stroke="{c["second"]}" stroke-width="4" stroke-dasharray="10 6"/>'
+    drawn += f'<path d="{line(curve)}" fill="none" stroke="{c["signal"]}" stroke-width="2.6" stroke-linejoin="round"/>'
+    drawn += f'<path d="M{num(x(BATTERY))} {num(y(STUCK))}H1150" stroke="{c["second"]}" stroke-width="4" stroke-dasharray="10 6"/>'
     final = [v for _, v in shown if v is not None][-1]
     body += text(1146, y(STUCK) - 14, f"still says {deg(STUCK)}", c["second"], 22, END)
-    body += f'<circle cx="{num(x(warm.at))}" cy="{num(y(warm.detail["temp"]))}" r="8" fill="{c["signal"]}" stroke="{c["bg"]}" stroke-width="3"/>'
-    body += text(x(warm.at) + 12, y(0) + 28, "alert", c["signal"], 24) + text(1146, y(final) - 18, deg(final), c["signal"], 22, END)
+    drawn += f'<circle cx="{num(x(warm.at))}" cy="{num(y(warm.detail["temp"]))}" r="8" fill="{c["signal"]}" stroke="{c["bg"]}" stroke-width="3"/>'
+    drawn += text(x(warm.at) + 12, y(0) + 28, "alert", c["signal"], 24) + text(1146, y(final) - 18, deg(final), c["signal"], 22, END)
 
+    style, moving = sweep(110, 1152, y(0) - 4, floor + 4, drawn, c["text"])
+    body += moving
     foot = floor + 82
     peak = max(v for t, v in shown if v is not None and DOOR <= t < DOOR + HOUR)
     for t, head, words in ((DOOR, "door open", f"{deg(peak)}, no alert"), (BATTERY, "new battery", f"{OLD} becomes {NEW}"),
                            (FAILURE, "compressor stops", f"alert after {clock(warm.at - FAILURE).lstrip('0').replace(':', ' h ')}")):
         body += f'<path d="M{num(x(t))} {num(floor + 48)}V{num(foot - 20)}M{num(x(t))} {num(y(0))}V{num(floor + 8)}" stroke="{c["muted"]}" stroke-width="1.5" stroke-dasharray="3 5"/>'
         body += text(x(t), foot, head, c["text"], 22) + text(x(t), foot + 28, words, c["muted"], 19)
-    page("day", theme, round(foot + 62), "A day in the simulator: the door causes no alert, the failure does, and the old ID would have hidden it", "", body)
+    page("day", theme, round(foot + 62), "A day in the simulator: the door causes no alert, the failure does, and the old ID would have hidden it", style, body)
     return dict(peak=peak, stuck=STUCK, final=final, alert=clock(warm.at))
 
 
