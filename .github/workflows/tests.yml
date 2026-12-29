@@ -1,0 +1,21 @@
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: The rules, the bridge and the simulator
+        run: python3 -m unittest discover tests
+      - name: The story of the README
+        run: python3 -m coldwatch.sim
+      - name: The pictures can still be drawn
+        run: python3 docs/img/draw.py

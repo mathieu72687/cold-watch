@@ -1,0 +1,7 @@
+{
+  "probes": [
+    {"name": "freezer_1", "model": "Nexus-TH", "channel": 1, "id": 37, "high": -12},
+    {"name": "fridge_1", "model": "Nexus-TH", "channel": 2, "id": 90, "high": 8, "delay": 2700}
+  ],
+  "rules": {"temp_gap": 3.0}
+}

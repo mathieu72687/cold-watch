@@ -1,0 +1,17 @@
+# A Home Assistant automation for freezer_1. Not tried on a live installation.
+alias: "freezer_1 needs somebody"
+triggers:
+  - trigger: state
+    entity_id:
+      - binary_sensor.cold_watch_freezer_1_warm
+      - binary_sensor.cold_watch_freezer_1_silent
+    to: "on"
+  - trigger: state                      # cold-watch itself has stopped
+    entity_id: binary_sensor.cold_watch_freezer_1_warm
+    to: "unavailable"
+    for:
+      minutes: 10
+actions:
+  - action: notify.notify               # put your own notifier here
+    data:
+      message: "{{ trigger.to_state.name }}: {{ trigger.to_state.state }}"
